@@ -1,3 +1,4 @@
+# Definition du provider AWS et de sa version
 terraform {
   required_providers {
     aws = {
@@ -7,6 +8,7 @@ terraform {
   }
 }
 
+# Selection de la region AWS de Stockholm
 provider "aws" {
   region = "eu-north-1"
 }

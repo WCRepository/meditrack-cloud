@@ -4,6 +4,7 @@
   become: true
 
   tasks:
+    # Installation du serveur web et du pare-feu
     - name: Installer Nginx et UFW
       ansible.builtin.apt:
         name:
@@ -13,6 +14,7 @@
         update_cache: true
         cache_valid_time: 3600
 
+    # Creation d un utilisateur systeme sans connexion interactive
     - name: Creer un utilisateur dedie au site
       ansible.builtin.user:
         name: meditrack
@@ -22,6 +24,7 @@
         create_home: false
         password_lock: true
 
+    # Copie des fichiers statiques et gestion des permissions
     - name: Deployer les fichiers du site
       ansible.builtin.copy:
         src: ../site/
@@ -31,29 +34,34 @@
         mode: "u=rwX,g=rX,o=rX"
         directory_mode: "0755"
 
+    # Demarrage automatique du service Nginx
     - name: Demarrer et activer Nginx
       ansible.builtin.service:
         name: nginx
         state: started
         enabled: true
 
+    # Autorisation des connexions SSH
     - name: Autoriser SSH
       community.general.ufw:
         rule: allow
         port: "22"
         proto: tcp
 
+    # Autorisation des requetes HTTP
     - name: Autoriser HTTP
       community.general.ufw:
         rule: allow
         port: "80"
         proto: tcp
 
+    # Blocage des autres connexions entrantes
     - name: Refuser les autres connexions entrantes
       community.general.ufw:
         direction: incoming
         policy: deny
 
+    # Activation du pare-feu UFW
     - name: Activer le pare-feu
       community.general.ufw:
         state: enabled

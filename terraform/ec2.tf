@@ -1,3 +1,4 @@
+# Adresse IP autorisee a administrer le serveur
 variable "admin_cidr" {
   description = "Adresse IP autorisee pour administrer le serveur"
   type        = string
@@ -8,6 +9,7 @@ variable "admin_cidr" {
   }
 }
 
+# Recherche de l image Ubuntu Server
 data "aws_ami" "ubuntu" {
   most_recent = true
   owners      = ["099720109477"]
@@ -23,11 +25,13 @@ data "aws_ami" "ubuntu" {
   }
 }
 
+# Importation de la cle publique SSH
 resource "aws_key_pair" "meditrack" {
   key_name   = "meditrack-ssh"
   public_key = file(pathexpand("~/.ssh/meditrack_ec2.pub"))
 }
 
+# Restriction des connexions SSH et HTTP
 resource "aws_security_group" "web" {
   name        = "MediTrack-SG"
   description = "Acces SSH et HTTP limites"
@@ -62,6 +66,7 @@ resource "aws_security_group" "web" {
   }
 }
 
+# Creation du serveur EC2 avec stockage chiffre
 resource "aws_instance" "web" {
   ami                         = data.aws_ami.ubuntu.id
   instance_type               = "t3.micro"
@@ -93,10 +98,12 @@ resource "aws_instance" "web" {
   }
 }
 
+# Affichage de l adresse IP publique du serveur
 output "ec2_public_ip" {
   value = aws_instance.web.public_ip
 }
 
+# Affichage de l identifiant de l instance EC2
 output "ec2_instance_id" {
   value = aws_instance.web.id
 }

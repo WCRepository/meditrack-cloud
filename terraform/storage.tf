@@ -1,3 +1,4 @@
+# Stockage des fichiers statiques du site
 resource "aws_s3_bucket" "site" {
   bucket_prefix = "meditrack-site-"
 
@@ -7,6 +8,7 @@ resource "aws_s3_bucket" "site" {
   }
 }
 
+# Blocage des acces publics directs au bucket
 resource "aws_s3_bucket_public_access_block" "site" {
   bucket = aws_s3_bucket.site.id
 
@@ -16,6 +18,7 @@ resource "aws_s3_bucket_public_access_block" "site" {
   restrict_public_buckets = true
 }
 
+# Chiffrement des fichiers avec AES-256
 resource "aws_s3_bucket_server_side_encryption_configuration" "site" {
   bucket = aws_s3_bucket.site.id
 
@@ -26,6 +29,7 @@ resource "aws_s3_bucket_server_side_encryption_configuration" "site" {
   }
 }
 
+# Affichage du nom du bucket S3
 output "bucket_name" {
   value = aws_s3_bucket.site.bucket
 }

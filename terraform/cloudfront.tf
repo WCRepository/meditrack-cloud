@@ -1,3 +1,4 @@
+# Authentification des requetes de CloudFront vers S3
 resource "aws_cloudfront_origin_access_control" "site" {
   name                              = "meditrack-oac"
   origin_access_control_origin_type = "s3"
@@ -5,6 +6,7 @@ resource "aws_cloudfront_origin_access_control" "site" {
   signing_protocol                  = "sigv4"
 }
 
+# Distribution publique du site avec redirection HTTPS
 resource "aws_cloudfront_distribution" "site" {
   enabled             = true
   default_root_object = "index.html"
@@ -41,6 +43,7 @@ resource "aws_cloudfront_distribution" "site" {
   }
 }
 
+# Autorisation de lecture reservee a notre distribution CloudFront
 resource "aws_s3_bucket_policy" "cloudfront" {
   bucket = aws_s3_bucket.site.id
 
@@ -62,6 +65,7 @@ resource "aws_s3_bucket_policy" "cloudfront" {
   })
 }
 
+# Affichage de l adresse HTTPS du site
 output "site_url" {
   value = "https://${aws_cloudfront_distribution.site.domain_name}"
 }

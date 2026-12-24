@@ -1,3 +1,4 @@
+# Creation du reseau prive MediTrack
 resource "aws_vpc" "meditrack" {
   cidr_block           = "10.20.0.0/16"
   enable_dns_support   = true
@@ -9,6 +10,7 @@ resource "aws_vpc" "meditrack" {
   }
 }
 
+# Creation du sous-reseau public
 resource "aws_subnet" "public" {
   vpc_id     = aws_vpc.meditrack.id
   cidr_block = "10.20.1.0/24"
@@ -19,6 +21,7 @@ resource "aws_subnet" "public" {
   }
 }
 
+# Connexion du VPC a Internet
 resource "aws_internet_gateway" "main" {
   vpc_id = aws_vpc.meditrack.id
 
@@ -28,6 +31,7 @@ resource "aws_internet_gateway" "main" {
   }
 }
 
+# Configuration du routage vers Internet
 resource "aws_route_table" "public" {
   vpc_id = aws_vpc.meditrack.id
 
@@ -42,6 +46,7 @@ resource "aws_route_table" "public" {
   }
 }
 
+# Association du sous-reseau a la table de routage
 resource "aws_route_table_association" "public" {
   subnet_id      = aws_subnet.public.id
   route_table_id = aws_route_table.public.id
