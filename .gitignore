@@ -1,0 +1,15 @@
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+*.tfvars
+*.tfvars.json
+*.auto.tfvars
+.terraformrc
+terraform.rc
+*.pem
+*.key
+.env
+.aws/
+.ssh/
+ansible/inventory.ini

@@ -1,0 +1,59 @@
+---
+- name: Configuration du serveur MediTrack
+  hosts: web
+  become: true
+
+  tasks:
+    - name: Installer Nginx et UFW
+      ansible.builtin.apt:
+        name:
+          - nginx
+          - ufw
+        state: present
+        update_cache: true
+        cache_valid_time: 3600
+
+    - name: Creer un utilisateur dedie au site
+      ansible.builtin.user:
+        name: meditrack
+        group: www-data
+        system: true
+        shell: /usr/sbin/nologin
+        create_home: false
+        password_lock: true
+
+    - name: Deployer les fichiers du site
+      ansible.builtin.copy:
+        src: ../site/
+        dest: /var/www/html/
+        owner: meditrack
+        group: www-data
+        mode: "u=rwX,g=rX,o=rX"
+        directory_mode: "0755"
+
+    - name: Demarrer et activer Nginx
+      ansible.builtin.service:
+        name: nginx
+        state: started
+        enabled: true
+
+    - name: Autoriser SSH
+      community.general.ufw:
+        rule: allow
+        port: "22"
+        proto: tcp
+
+    - name: Autoriser HTTP
+      community.general.ufw:
+        rule: allow
+        port: "80"
+        proto: tcp
+
+    - name: Refuser les autres connexions entrantes
+      community.general.ufw:
+        direction: incoming
+        policy: deny
+
+    - name: Activer le pare-feu
+      community.general.ufw:
+        state: enabled
